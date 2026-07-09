@@ -1,0 +1,157 @@
+import java.util.*;
+
+public class TranspositionCipher {
+
+    static String columnEncrypt(String text, int[] key) {
+
+        text = text.replaceAll(" ", "").toUpperCase();
+
+        int cols = key.length;
+        int rows = (int) Math.ceil((double) text.length() / cols);
+
+        char[][] mat = new char[rows][cols];
+
+        int k = 0;
+        for (int i = 0; i < rows; i++)
+            for (int j = 0; j < cols; j++)
+                mat[i][j] = (k < text.length()) ? text.charAt(k++) : 'X';
+
+        StringBuilder cipher = new StringBuilder();
+
+        for (int n = 1; n <= cols; n++) {
+            int col = 0;
+            for (int j = 0; j < cols; j++)
+                if (key[j] == n)
+                    col = j;
+
+            for (int i = 0; i < rows; i++)
+                cipher.append(mat[i][col]);
+        }
+
+        return cipher.toString();
+    }
+
+    static String columnDecrypt(String cipher, int[] key) {
+
+        int cols = key.length;
+        int rows = cipher.length() / cols;
+
+        char[][] mat = new char[rows][cols];
+
+        int index = 0;
+
+        for (int n = 1; n <= cols; n++) {
+
+            int col = 0;
+
+            for (int j = 0; j < cols; j++)
+                if (key[j] == n)
+                    col = j;
+
+            for (int i = 0; i < rows; i++)
+                mat[i][col] = cipher.charAt(index++);
+        }
+
+        StringBuilder plain = new StringBuilder();
+
+        for (int i = 0; i < rows; i++)
+            for (int j = 0; j < cols; j++)
+                plain.append(mat[i][j]);
+
+        return plain.toString();
+    }
+
+    static String rowEncrypt(String text, int[] key) {
+
+        int rows = key.length;
+        int cols = text.length() / rows;
+
+        char[][] mat = new char[rows][cols];
+
+        int k = 0;
+
+        for (int i = 0; i < rows; i++)
+            for (int j = 0; j < cols; j++)
+                mat[i][j] = text.charAt(k++);
+
+        StringBuilder cipher = new StringBuilder();
+
+        for (int n = 1; n <= rows; n++) {
+
+            int row = 0;
+
+            for (int i = 0; i < rows; i++)
+                if (key[i] == n)
+                    row = i;
+
+            for (int j = 0; j < cols; j++)
+                cipher.append(mat[row][j]);
+        }
+
+        return cipher.toString();
+    }
+
+    static String rowDecrypt(String cipher, int[] key) {
+
+        int rows = key.length;
+        int cols = cipher.length() / rows;
+
+        char[][] mat = new char[rows][cols];
+
+        int index = 0;
+
+        for (int n = 1; n <= rows; n++) {
+
+            int row = 0;
+
+            for (int i = 0; i < rows; i++)
+                if (key[i] == n)
+                    row = i;
+
+            for (int j = 0; j < cols; j++)
+                mat[row][j] = cipher.charAt(index++);
+        }
+
+        StringBuilder plain = new StringBuilder();
+
+        for (int i = 0; i < rows; i++)
+            for (int j = 0; j < cols; j++)
+                plain.append(mat[i][j]);
+
+        return plain.toString();
+    }
+
+    static int[] inverseKey(int[] key) {
+
+        int[] inverse = new int[key.length];
+
+        for (int i = 0; i < key.length; i++)
+            inverse[key[i] - 1] = i + 1;
+
+        return inverse;
+    }
+
+    public static void main(String[] args) {
+
+        String plaintext = "attack postponed until two am";
+
+        int[] columnKey = {3, 4, 2, 1, 5, 6, 7};
+        int[] rowKey = {4, 2, 3, 1};
+
+        String columnCipher = columnEncrypt(plaintext, columnKey);
+        String finalCipher = rowEncrypt(columnCipher, rowKey);
+
+        String afterRow = rowDecrypt(finalCipher, rowKey);
+        String recovered = columnDecrypt(afterRow, columnKey);
+
+        System.out.println("Transposition Cipher");
+        System.out.println("Plaintext            : " + plaintext);
+        System.out.println("Column Cipher        : " + columnCipher);
+        System.out.println("Final Cipher         : " + finalCipher);
+
+        System.out.println("\nColumn Decryption Key : " + Arrays.toString(inverseKey(columnKey)));
+        System.out.println("Row Decryption Key    : " + Arrays.toString(inverseKey(rowKey)));
+
+        System.out.println("\nRecovered Plaintext : " + recovered);
+    }
+}
