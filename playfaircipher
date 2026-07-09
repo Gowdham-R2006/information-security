@@ -1,0 +1,137 @@
+import java.util.*;
+
+public class PlayfairCipher {
+
+    static char[][] matrix = new char[5][5];
+    static Map<Character, int[]> pos = new HashMap<>();
+
+    static void generateMatrix(String key) {
+        boolean[] used = new boolean[26];
+        key = key.toLowerCase().replaceAll("[^a-z]", "").replace('j', 'i');
+
+        StringBuilder sb = new StringBuilder();
+
+        for (char c : key.toCharArray()) {
+            if (!used[c - 'a']) {
+                used[c - 'a'] = true;
+                sb.append(c);
+            }
+        }
+
+        for (char c = 'a'; c <= 'z'; c++) {
+            if (c == 'j')
+                continue;
+            if (!used[c - 'a']) {
+                used[c - 'a'] = true;
+                sb.append(c);
+            }
+        }
+
+        int k = 0;
+        for (int i = 0; i < 5; i++) {
+            for (int j = 0; j < 5; j++) {
+                matrix[i][j] = sb.charAt(k);
+                pos.put(matrix[i][j], new int[] { i, j });
+                k++;
+            }
+        }
+    }
+
+    static String prepare(String text) {
+        text = text.toLowerCase().replaceAll("[^a-z]", "").replace('j', 'i');
+        StringBuilder sb = new StringBuilder();
+
+        int i = 0;
+        while (i < text.length()) {
+            char a = text.charAt(i);
+            char b = 'x';
+
+            if (i + 1 < text.length())
+                b = text.charAt(i + 1);
+
+            if (a == b) {
+                sb.append(a).append('x');
+                i++;
+            } else {
+                sb.append(a);
+                if (i + 1 < text.length()) {
+                    sb.append(b);
+                    i += 2;
+                } else {
+                    sb.append('x');
+                    i++;
+                }
+            }
+        }
+
+        if (sb.length() % 2 != 0)
+            sb.append('x');
+
+        return sb.toString();
+    }
+
+    static String encrypt(String text) {
+        text = prepare(text);
+        StringBuilder out = new StringBuilder();
+
+        for (int i = 0; i < text.length(); i += 2) {
+
+            int[] p1 = pos.get(text.charAt(i));
+            int[] p2 = pos.get(text.charAt(i + 1));
+
+            if (p1[0] == p2[0]) {
+                out.append(matrix[p1[0]][(p1[1] + 1) % 5]);
+                out.append(matrix[p2[0]][(p2[1] + 1) % 5]);
+            } else if (p1[1] == p2[1]) {
+                out.append(matrix[(p1[0] + 1) % 5][p1[1]]);
+                out.append(matrix[(p2[0] + 1) % 5][p2[1]]);
+            } else {
+                out.append(matrix[p1[0]][p2[1]]);
+                out.append(matrix[p2[0]][p1[1]]);
+            }
+        }
+
+        return out.toString();
+    }
+
+    static String decrypt(String text) {
+
+        StringBuilder out = new StringBuilder();
+
+        for (int i = 0; i < text.length(); i += 2) {
+
+            int[] p1 = pos.get(text.charAt(i));
+            int[] p2 = pos.get(text.charAt(i + 1));
+
+            if (p1[0] == p2[0]) {
+                out.append(matrix[p1[0]][(p1[1] + 4) % 5]);
+                out.append(matrix[p2[0]][(p2[1] + 4) % 5]);
+            } else if (p1[1] == p2[1]) {
+                out.append(matrix[(p1[0] + 4) % 5][p1[1]]);
+                out.append(matrix[(p2[0] + 4) % 5][p2[1]]);
+            } else {
+                out.append(matrix[p1[0]][p2[1]]);
+                out.append(matrix[p2[0]][p1[1]]);
+            }
+        }
+
+        return out.toString();
+    }
+
+    public static void main(String[] args) {
+
+        String key = "information";
+        String plaintext = "the key is hidden under the door pad";
+
+        generateMatrix(key);
+
+        String cipher = encrypt(plaintext);
+        String plain = decrypt(cipher);
+
+        System.out.println("Playfair Cipher");
+        System.out.println("Plaintext : " + plaintext);
+        System.out.println("Key       : " + key);
+        System.out.println("Cipher    : " + cipher);
+        System.out.println("Decrypted : " + plain);
+    }
+}
